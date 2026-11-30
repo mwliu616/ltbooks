@@ -73,8 +73,12 @@ class DraftDocumentTests(unittest.TestCase):
 
     def _header(self, kind, status="draft"):
         cfg = webapi._DRAFT_DELETE_KINDS[kind]
-        return {cfg["id"]: 7, cfg["no"]: "DRAFT-7", "status": status,
-                "reversal_of_entry_id": None, "reversed_by_entry_id": None}
+        row = {cfg["id"]: 7, cfg["no"]: "DRAFT-7", "status": status,
+               "reversal_of_entry_id": None, "reversed_by_entry_id": None}
+        # 分录编辑路径还要读期间与来源类型（真实表里有这两列）
+        row.setdefault("entry_date", "2026-03-31")
+        row.setdefault("source_type", "manual")
+        return row
 
     def test_every_document_kind_deletes_only_draft_and_appends_audit(self):
         for kind, cfg in webapi._DRAFT_DELETE_KINDS.items():
@@ -241,7 +245,8 @@ class DraftDocumentTests(unittest.TestCase):
     def test_journal_update_replaces_lines_but_stays_draft(self):
         class JournalCursor(_Cursor):
             def fetchone(inner):
-                return {"entry_id": 7, "entry_no": "JE-7", "status": "draft"}
+                return {"entry_id": 7, "entry_no": "JE-7", "status": "draft",
+                             "entry_date": "2026-03-31", "source_type": "manual"}
 
             def fetchall(inner):
                 return [{"account_code": "1000"}, {"account_code": "4100"}]
@@ -270,7 +275,8 @@ class DraftDocumentTests(unittest.TestCase):
     def test_journal_update_rejects_non_draft_after_lock(self):
         class JournalCursor(_Cursor):
             def fetchone(inner):
-                return {"entry_id": 7, "entry_no": "JE-7", "status": "posted"}
+                return {"entry_id": 7, "entry_no": "JE-7", "status": "posted",
+                             "entry_date": "2026-03-31", "source_type": "manual"}
 
             def fetchall(inner):
                 return [{"account_code": "1000"}, {"account_code": "4100"}]
