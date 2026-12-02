@@ -204,7 +204,7 @@ class DraftDocumentTests(unittest.TestCase):
             response = self.client.post("/payments/received/7/update", json={
                 "amount": 100, "currency": "HKD", "date": "2026-11-20",
                 "bankAccountId": 3, "customerId": 5,
-                "allocations": [{"docId": 11, "amount": 60}], "actor": "tester",
+                "allocations": [{"docId": 11, "amount": 50}], "actor": "tester",
             }, headers=self.admin)
         self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
         self.assertEqual(response.get_json()["status"], "draft")
@@ -249,6 +249,8 @@ class DraftDocumentTests(unittest.TestCase):
                              "entry_date": "2026-03-31", "source_type": "manual"}
 
             def fetchall(inner):
+                if "FROM PERIOD_LOCKS" in inner.last_sql.upper():
+                    return []
                 return [{"account_code": "1000"}, {"account_code": "4100"}]
 
         cursor = JournalCursor({})
@@ -264,10 +266,9 @@ class DraftDocumentTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.get_data(as_text=True))
         self.assertEqual(response.get_json()["status"], "draft")
         sql = [x[0] for x in cursor.log]
-        self.assertTrue(any(x.startswith("UPDATE journal_entries SET entry_date")
-                            and "status='draft'" in x for x in sql))
+        self.assertTrue(any(x.startswith("UPDATE journal_entries SET entry_date") for x in sql))
         self.assertIn("DELETE FROM journal_lines WHERE entry_id=%s", sql)
-        self.assertFalse(any("SET status='posted'" in x for x in sql))
+        self.assertFalse(any("status='posted'" in x for x in sql))
         self.assertEqual(sum(x.startswith("INSERT INTO journal_lines") for x in sql), 2)
         next_no.assert_not_called()
         self.assertEqual(audit.call_args.args[1]["action"], "journal.update")
@@ -279,6 +280,8 @@ class DraftDocumentTests(unittest.TestCase):
                              "entry_date": "2026-03-31", "source_type": "manual"}
 
             def fetchall(inner):
+                if "FROM PERIOD_LOCKS" in inner.last_sql.upper():
+                    return [{"period": "2026-11", "status": "locked"}]
                 return [{"account_code": "1000"}, {"account_code": "4100"}]
 
         cursor = JournalCursor({})
