@@ -250,7 +250,7 @@ if [[ ! -x "$APP_DIR/venv/bin/python" ]]; then python3 -m venv "$APP_DIR/venv"; 
 "$APP_DIR/venv/bin/python" -m pip install --disable-pip-version-check --quiet --upgrade pip
 "$APP_DIR/venv/bin/python" -m pip install --disable-pip-version-check --quiet -r "$APP_DIR/requirements.txt"
 
-say "5/9 Creating the first administrator without using a fixed password"
+say "5/9 Creating the first administrator (admin)"
 LTBOOKS_CREDENTIALS_FILE="$APP_DIR/storage/initial-credentials.txt" \
   "$APP_DIR/venv/bin/python" "$APP_DIR/tools/create_admin.py"
 chmod 600 "$APP_DIR/storage/initial-credentials.txt"

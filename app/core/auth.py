@@ -49,19 +49,20 @@ def list_users():
                            last_login_at, created_at FROM users ORDER BY user_id""")
 
 
-def create_user(username: str, display_name: str, password: str, role: str):
+def create_user(username: str, display_name: str, password: str, role: str,
+                *, min_length: int = 10, must_change: int = 1):
     if role not in ROLES:
         raise ValueError(f"非法角色：{role}")
-    if len(password) < 10:
-        raise ValueError("口令至少 10 位")
+    if len(password) < min_length:
+        raise ValueError(f"口令至少 {min_length} 位")
     with transaction() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT user_id FROM users WHERE username=%s", (username,))
             if cur.fetchone():
                 raise ValueError("用户名已存在")
             cur.execute("""INSERT INTO users (username, display_name, password_hash, role, must_change)
-                           VALUES (%s,%s,%s,%s,1)""",
-                        (username, display_name, hash_password(password), role))
+                           VALUES (%s,%s,%s,%s,%s)""",
+                        (username, display_name, hash_password(password), role, must_change))
             return cur.lastrowid
 
 

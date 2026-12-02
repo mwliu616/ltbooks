@@ -170,13 +170,14 @@ mysql -uroot -p ltbooks < sql/02-master-data.sql
 
 ## 3. First login
 
-The administrator name is `admin`. The random first password is in:
+The administrator name is `admin`, and the standard initial password is `admin123`.
+The same credentials are written to:
 
 ```text
 <app dir>/storage/initial-credentials.txt
 ```
 
-The file has mode 600. Change the password at the first login and delete the file.
+The file has mode 600. Change the password before production use and delete the file.
 Company details, bank accounts, real exchange rates, SMTP and model settings are entered
 after login.
 

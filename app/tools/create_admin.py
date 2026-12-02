@@ -4,13 +4,12 @@
 # SPDX-License-Identifier: MIT
 """LtBooks 干净安装的管理员初始化工具。
 
-仅在指定账号不存在时创建管理员；口令由系统随机生成并只写入权限为 600 的
+仅在指定账号不存在时创建管理员；默认使用统一初始口令 admin123，并写入权限为 600 的
 本地凭据文件。重复执行不会重置既有口令，也不会覆盖既有凭据文件。
 """
 from __future__ import annotations
 
 import os
-import secrets
 import sys
 from pathlib import Path
 
@@ -31,8 +30,9 @@ def main() -> int:
         print(f"管理员 {username} 已存在；未重置口令。")
         return 0
 
-    password = os.environ.get("LTBOOKS_ADMIN_PASSWORD") or secrets.token_urlsafe(18)
-    authcore.create_user(username, "Lt-AI-Books Administrator", password, "admin")
+    password = os.environ.get("LTBOOKS_ADMIN_PASSWORD") or "admin123"
+    authcore.create_user(username, "Lt-AI-Books Administrator", password, "admin",
+                         min_length=0, must_change=0)
     target = Path(os.environ.get(
         "LTBOOKS_CREDENTIALS_FILE", str(ROOT / "storage" / "initial-credentials.txt")
     ))
@@ -41,7 +41,7 @@ def main() -> int:
         "Lt-AI-Books Ver 1.1 initial administrator\n"
         f"Username: {username}\n"
         f"Password: {password}\n"
-        "The password must be changed after the first login.\n"
+        "Standard initial password (change it before production use).\n"
         "Delete this file after securely storing the credentials.\n"
     )
     try:
