@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# LtBooks Ver 1.0 clean installer
+# Lt-AI-Books Ver 1.1 clean installer
 # Copyright (c) 2026 LEDU TECH CO., LIMITED
 # SPDX-License-Identifier: MIT
 #
@@ -185,7 +185,7 @@ if [[ ! -f "$APP_DIR/.env" ]]; then
   API_TOKEN="$(openssl rand -hex 32)"
   NODE_BIN="$(command -v node)"
   cat > "$APP_DIR/.env" <<EOF
-# LtBooks Ver 1.0 runtime configuration; keep this file private.
+# Lt-AI-Books Ver 1.1 runtime configuration; keep this file private.
 LEDU_DB_HOST=$DB_HOST
 LEDU_DB_PORT=$DB_PORT
 LEDU_DB_NAME=$DB_NAME
@@ -213,7 +213,7 @@ LEDU_SMTP_PORT=465
 LEDU_SMTP_SECURE=ssl
 LEDU_SMTP_USER=
 LEDU_SMTP_PASSWORD=
-LEDU_SMTP_FROM_NAME=LtBooks
+LEDU_SMTP_FROM_NAME=Lt-AI-Books
 EOF
 else
   [[ "$(read_env LEDU_DB_NAME)" == "$DB_NAME" ]] || die "Existing .env uses another database; refusing to continue"
@@ -239,10 +239,10 @@ if [[ "$existing_tables" == "0" ]]; then
   mysql_root "$DB_NAME" < "$PACKAGE_ROOT/sql/01-schema.sql"
   mysql_root "$DB_NAME" < "$PACKAGE_ROOT/sql/02-master-data.sql"
 else
-  printf 'Existing LtBooks schema detected; preserving all database rows.\n'
+  printf 'Existing Lt-AI-Books schema detected; preserving all database rows.\n'
 fi
 
-say "4/9 Installing the current LtBooks backend and bundled validator"
+say "4/9 Installing the current Lt-AI-Books backend and bundled validator"
 rsync -a --exclude '.git' --exclude '.env' --exclude 'venv' --exclude 'storage' \
   --exclude '__pycache__' --exclude '*.pyc' "$PACKAGE_ROOT/backend/" "$APP_DIR/"
 mkdir -p "$APP_DIR/storage/uploads" "$APP_DIR/storage/home" "$APP_DIR/setup" "$UPLOAD_DIR/tmp"
@@ -268,7 +268,7 @@ if [[ "$MODE" == "manual" ]]; then
 fi
 mkdir -p "$(dirname "$POOL_FILE")"
 cat > "$POOL_FILE" <<EOF
-; LtBooks dedicated PHP-FPM pool. Configure the panel to use ltbooks.sock.
+; Lt-AI-Books dedicated PHP-FPM pool. Configure the panel to use ltbooks.sock.
 [ltbooks]
 user = $WEB_USER
 group = $POOL_GROUP
@@ -307,7 +307,7 @@ if [[ "$SSL_MODE" != "off" && ! -f "$CERT_DIR/privkey.pem" ]]; then
 fi
 
 cat > "$NGINX_TARGET" <<EOF
-# LtBooks Ver 1.0 Web and HTTPS virtual host.
+# Lt-AI-Books Ver 1.1 Web and HTTPS virtual host.
 server {
     listen 80;
     server_name $DOMAIN;
@@ -380,7 +380,7 @@ SERVICE_FILE="$APP_DIR/setup/ltbooks-api.service.example"
 if [[ "$MODE" == "auto" ]]; then SERVICE_FILE="/etc/systemd/system/ltbooks-api.service"; fi
 cat > "$SERVICE_FILE" <<EOF
 [Unit]
-Description=LtBooks Ver 1.0 API
+Description=Lt-AI-Books Ver 1.1 API
 After=network.target mariadb.service
 
 [Service]
@@ -411,7 +411,7 @@ if [[ "$MODE" == "auto" ]]; then
 fi
 cat > "$BACKUP_SERVICE" <<EOF
 [Unit]
-Description=LtBooks database and attachment backup
+Description=Lt-AI-Books database and attachment backup
 [Service]
 Type=oneshot
 User=$RUN_USER
@@ -421,7 +421,7 @@ ExecStart=$APP_DIR/venv/bin/python $APP_DIR/tools/auto_backup.py tick
 EOF
 cat > "$BACKUP_TIMER" <<'EOF'
 [Unit]
-Description=LtBooks automatic backup scheduler
+Description=Lt-AI-Books automatic backup scheduler
 [Timer]
 # Checked every minute; the interface settings decide the actual run time (Hong Kong time).
 OnCalendar=*-*-* *:*:00
@@ -496,7 +496,7 @@ fi
 say "9/9 Verifying the installation"
 "$APP_DIR/venv/bin/python" -m py_compile "$APP_DIR/api.py" "$APP_DIR/config.py" "$APP_DIR/tools/create_admin.py"
 "$APP_DIR/venv/bin/python" "$APP_DIR/tools/verify_audit_chain.py" >/dev/null
-printf '\nLtBooks Ver 1.0 installation completed.\n'
+printf '\nLt-AI-Books Ver 1.1 installation completed.\n'
 printf 'Backend: %s\nWeb root: %s\n' "$APP_DIR" "$WEB_ROOT"
 printf 'Initial credentials: %s (change the password after login, then delete this file)\n' "$APP_DIR/storage/initial-credentials.txt"
 if [[ "$MODE" == "auto" ]]; then

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Build the two LtBooks Ver 1.0 clean deployment packages from the working tree.
+# Build the two Lt-AI-Books clean deployment packages from the working tree.
 #   auto   — full automatic install: only asks for a domain or server IP
 #   manual — manual install: operator prepares the environment, script deploys
 # Copyright (c) 2026 LEDU TECH CO., LIMITED
@@ -62,12 +62,17 @@ for source_name in "${!DOC_MAP[@]}"; do
 done
 
 printf '==> Exporting schema without business rows\n'
+# Archived audit-chain snapshots are environment-specific and must not ship.
+IGNORE_ARGS=()
+while IFS= read -r archive_table; do
+  [[ -n "$archive_table" ]] && IGNORE_ARGS+=(--ignore-table="$DB_NAME.$archive_table")
+done < <(mysql -uroot -N -D "$DB_NAME" -e "SHOW TABLES LIKE 'audit_log_archive_%'")
 {
-  printf -- '-- LtBooks Ver 1.0 clean database schema; no business data.\n'
+  printf -- '-- Lt-AI-Books clean database schema; no business data.\n'
   printf -- '-- Copyright (c) 2026 LEDU TECH CO., LIMITED; MIT License.\n'
   printf 'SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n'
   mysqldump -uroot --no-data --routines --triggers --skip-add-drop-table \
-    --skip-comments --compact --single-transaction "$DB_NAME"
+    --skip-comments --compact --single-transaction "${IGNORE_ARGS[@]}" "$DB_NAME"
   printf 'SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\n'
 } | sed -E 's/DEFINER=[^ ]+//g; s/ AUTO_INCREMENT=[0-9]+//g' > "$COMMON/sql/01-schema.sql"
 
@@ -87,7 +92,7 @@ chmod 755 "$COMMON/install.sh"
 
 build_variant() {
   local variant="$1"
-  local name="LtBooks-Ver1.0-${variant}-clean-${DATE}"
+  local name="Lt-AI-Books-Ver${VERSION}-${variant}-clean-${DATE}"
   local stage="$WORK/$name"
   mkdir -p "$stage"
   cp -a "$COMMON"/. "$stage/"

@@ -15,6 +15,7 @@ backups/
 # Generated reports and exports
 app/reports-out/
 app/reports-i18n/
+reports-out/
 
 # Release binaries
 web/files/releases/
